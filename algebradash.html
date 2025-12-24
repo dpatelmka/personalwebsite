@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Gravity | Veteran Dev Build</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #111;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            color: white;
+            user-select: none;
+        }
+        canvas {
+            box-shadow: 0 0 20px rgba(0, 255, 200, 0.2);
+            border: 2px solid #333;
+        }
+        #ui {
+            position: absolute;
+            top: 20px;
+            text-align: center;
+            pointer-events: none;
+        }
+        #start-msg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            border: 1px solid white;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>SCORE: <span id="scoreVal">0</span></h1>
+    </div>
+
+    <div id="start-msg">
+        ALGEBRA DASH<br>
+        <span style="font-size: 16px; color: #aaa;">Click or Space to Flip Gravity</span><br><br>
+        CLICK TO START
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        // Veteran Setup: Strict mode for clean code
+        'use strict';
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('scoreVal');
+        const startMsg = document.getElementById('start-msg');
+
+        // Game Constants
+        const WIDTH = 800;
+        const HEIGHT = 400;
+        const PLAYER_SIZE = 30;
+        const OBSTACLE_WIDTH = 40;
+        
+        // State
+        let gameRunning = false;
+        let score = 0;
+        let speed = 6.75;
+        let frames = 0;
+        let gameOver = false;
+
+        // Player Object
+        const player = {
+            x: 100,
+            y: HEIGHT / 2 - 100,
+            gravity: 1, // 1 is down, -1 is up
+            color: '#0ff',
+            yVelocity: 0,
+            onGround: false
+        };
+
+        // Entities
+        let obstacles = [];
+        let particles = [];
+
+        // Setup Canvas
+        function resize() {
+            // Keep aspect ratio but scale to fit screen
+            let scale = Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
+            canvas.width = WIDTH;
+            canvas.height = HEIGHT;
+            canvas.style.width = (WIDTH * scale * 0.9) + 'px';
+            canvas.style.height = (HEIGHT * scale * 0.9) + 'px';
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Input Handling
+        function handleInput() {
+            if (gameOver) {
+                resetGame();
+                return;
+            }
+            if (!gameRunning) {
+                gameRunning = true;
+                startMsg.style.display = 'none';
+                loop();
+                return;
+            }
+            // Flip Gravity
+            player.gravity *= -1;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') handleInput();
+        });
+        document.addEventListener('mousedown', handleInput);
+        document.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // prevent zoom
+            handleInput();
+        }, {passive: false});
+
+        // Game Logic
+        function update() {
+            frames++;
+            score++;
+            scoreEl.innerText = Math.floor(score / 10);
+
+            // Increase speed slowly
+            if (frames % 500 === 0) speed += 0.5;
+
+            // Player Physics
+            let targetY = (player.gravity > 0) ? HEIGHT - PLAYER_SIZE - 20 : 20;
+            
+            // Linear interpolation for smooth movement (Lerp)
+            player.y += (targetY - player.y) * 0.15;
+
+            // Spawn Obstacles
+            if (frames % Math.floor(1200 / (speed * 10)) === 0) {
+                // Randomly choose top or bottom
+                let isBottom = Math.random() > 0.5;
+                let obsH = 40 + Math.random() * 60;
+                obstacles.push({
+                    x: WIDTH,
+                    y: isBottom ? HEIGHT - 20 - obsH : 20,
+                    w: OBSTACLE_WIDTH,
+                    h: obsH,
+                    color: '#ff0055'
+                });
+            }
+
+            // Update Obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.x -= speed;
+
+                // Collision Detection (AABB)
+                if (
+                    player.x < obs.x + obs.w &&
+                    player.x + PLAYER_SIZE > obs.x &&
+                    player.y < obs.y + obs.h &&
+                    player.y + PLAYER_SIZE > obs.y
+                ) {
+                    endGame();
+                }
+
+                // Remove off-screen
+                if (obs.x + obs.w < 0) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Trail/Particles
+            if (frames % 5 === 0) {
+                particles.push({
+                    x: player.x,
+                    y: player.y + PLAYER_SIZE/2,
+                    vx: -speed,
+                    vy: (Math.random() - 0.5) * 2,
+                    life: 20,
+                    color: player.color
+                });
+            }
+
+            // Update Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        // Rendering
+        function draw() {
+            // Clear background with slight fade for motion blur effect
+            ctx.fillStyle = 'rgba(17, 17, 17, 0.4)'; 
+            ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+            // Draw Floor and Ceiling
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, 0, WIDTH, 20); // Ceiling
+            ctx.fillRect(0, HEIGHT - 20, WIDTH, 20); // Floor
+
+            // Draw Particles
+            particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life / 20;
+                ctx.fillRect(p.x, p.y, 4, 4);
+            });
+            ctx.globalAlpha = 1;
+
+            // Draw Player
+            ctx.fillStyle = player.color;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = player.color;
+            ctx.fillRect(player.x, player.y, PLAYER_SIZE, PLAYER_SIZE);
+            ctx.shadowBlur = 0;
+
+            // Draw Obstacles
+            obstacles.forEach(obs => {
+                ctx.fillStyle = obs.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = obs.color;
+                ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        function endGame() {
+            gameRunning = false;
+            gameOver = true;
+            
+            // Explosion effect
+            for(let i=0; i<30; i++) {
+                particles.push({
+                    x: player.x + PLAYER_SIZE/2,
+                    y: player.y + PLAYER_SIZE/2,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    life: 40,
+                    color: '#fff'
+                });
+            }
+            
+            // Draw one last frame to show the explosion
+            draw();
+            
+            startMsg.innerHTML = "GAME OVER<br>Score: " + Math.floor(score/10) + "<br><br>CLICK TO RESTART";
+            startMsg.style.display = 'block';
+        }
+
+        function resetGame() {
+            score = 0;
+            speed = 6;
+            obstacles = [];
+            particles = [];
+            player.gravity = 1;
+            player.y = HEIGHT - PLAYER_SIZE - 20;
+            gameOver = false;
+            gameRunning = true;
+            startMsg.style.display = 'none';
+            loop();
+        }
+
+        // Game Loop
+        function loop() {
+            if (!gameRunning) return;
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // Initial render
+        draw();
+
+    </script>
+</body>
+</html>

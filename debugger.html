@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style>
+  /* The Console Container */
+  .debugger-game {
+    font-family: 'Courier New', Courier, monospace;
+    text-align: center;
+    background: #1e1e1e; /* VS Code dark gray */
+    color: #00ff00; /* Hacker green */
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 600px;
+    margin: 0 auto;
+    border: 2px solid #00ff00;
+  }
+
+  h2 { margin-top: 0; }
+  
+  /* The Score & Button */
+  .controls { margin-bottom: 20px; }
+  .btn-start {
+    background: #00ff00;
+    color: #000;
+    border: none;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-start:hover { background: #fff; }
+
+  /* The Grid */
+  .game-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .hole {
+    width: 100px;
+    height: 100px;
+    background: #333;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden; /* Hides the bug when 'down' */
+    border-bottom: 4px solid #555;
+  }
+
+  /* The Bug */
+  .bug {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 100%; /* Hidden by default */
+    left: 0;
+    font-size: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: crosshair;
+    transition: top 0.1s;
+    user-select: none;
+  }
+
+  /* Animation State */
+  .hole.up .bug {
+    top: 0; /* Pop up */
+  }
+</style>
+</head>
+<body>
+
+<div class="debugger-game">
+  <h2>BUGS SQUASHED: <span id="score">0</span></h2>
+  
+  <div class="controls">
+    <button class="btn-start" onClick="startGame()">Start Debugging</button>
+  </div>
+
+  <div class="game-grid">
+    <div class="hole" id="hole1"><div class="bug">🐛</div></div>
+    <div class="hole" id="hole2"><div class="bug">🐛</div></div>
+    <div class="hole" id="hole3"><div class="bug">🐛</div></div>
+    <div class="hole" id="hole4"><div class="bug">🐛</div></div>
+    <div class="hole" id="hole5"><div class="bug">🐛</div></div>
+    <div class="hole" id="hole6"><div class="bug">🐛</div></div>
+  </div>
+  
+  <p><small>Status: Production Environment Unstable</small></p>
+</div>
+
+<script>
+  const holes = document.querySelectorAll('.hole');
+  const scoreBoard = document.querySelector('#score');
+  const bugs = document.querySelectorAll('.bug');
+  let lastHole;
+  let timeUp = false;
+  let score = 0;
+
+  // Generate random time for bug to stay up
+  function randomTime(min, max) {
+    return Math.round(Math.random() * (max - min) + min);
+  }
+
+  // Pick a random hole, don't pick the same one twice
+  function randomHole(holes) {
+    const idx = Math.floor(Math.random() * holes.length);
+    const hole = holes[idx];
+    if (hole === lastHole) {
+      return randomHole(holes);
+    }
+    lastHole = hole;
+    return hole;
+  }
+
+  // The animation loop
+  function peep() {
+    const time = randomTime(400, 1000); // Speed: 0.4s to 1s
+    const hole = randomHole(holes);
+    hole.classList.add('up');
+    
+    setTimeout(() => {
+      hole.classList.remove('up');
+      if (!timeUp) peep();
+    }, time);
+  }
+
+  function startGame() {
+    scoreBoard.textContent = 0;
+    timeUp = false;
+    score = 0;
+    peep();
+    // Game lasts 10 seconds
+    setTimeout(() => timeUp = true, 10000); 
+  }
+
+  function bonk(e) {
+    if(!e.isTrusted) return; // Anti-cheat (script clicks)
+    score++;
+    this.parentNode.classList.remove('up'); // Hide bug
+    scoreBoard.textContent = score;
+    
+    // Optional: Turn bug into fixed checkmark briefly
+    // You could swap innerText here if you wanted
+  }
+
+  bugs.forEach(bug => bug.addEventListener('click', bonk));
+</script>
+
+</body>
+</html>

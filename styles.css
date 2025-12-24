@@ -1,0 +1,77 @@
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  font-family: monospace, monospace; /* monospace font */
+  /* existing styles */
+  background-size: cover;
+  background-position: center center;  /* add */
+  background-attachment: fixed;         /* add */
+  
+  /* Elegant black background with subtle texture centered and cover */
+  background-image: url('https://lh5.googleusercontent.com/proxy/j3dFiCsL8h4R9LaxXVQ-rCdXKhqdg6elIhE-FwzcRIfQIQ7MBgorteGbaI1SG51HBLYtdXR-mlQ-Y07FWUyFme0ofAhfb1vSKfCJHg=w3840-h2160-p-k-no-nd-mv');
+  background-color: #000;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  color: #fff;
+  position: relative;
+  user-select: none;
+}
+
+/* Main error message positioned top-left */
+.error-message {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  font-weight: 700;
+  font-size: 4rem;
+  display: flex;
+  gap: 0.3em;
+  letter-spacing: 0.07em;
+  text-shadow: 0 0 8px rgba(255 255 255 / 0.2);
+  font-family: monospace, monospace; /* monospace font */
+}
+
+/* "Error" text crisp white */
+.error-text {
+  color: #fff;
+}
+
+/* "404" text slightly dimmer for subtle contrast */
+.numbers-text {
+  color: #aaa;
+  font-weight: 800;
+}
+
+/* Screensaver button under error message */
+.screensaver-btn {
+  position: absolute;
+  top: 100px;
+  left: 20px;
+  padding: 10px 22px;
+  border: 2px solid #fff;
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.05rem;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  cursor: pointer;
+  font-family: monospace, monospace; /* monospace font */
+}
+
+.screensaver-btn:hover,
+.screensaver-btn:focus {
+  background-color: #fff;
+  color: #000;
+  outline: none;
+}

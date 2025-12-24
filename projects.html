@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Projects Outline</title>
+<link rel="icon" href="https://uploads.onecompiler.io/446mb4fr3/447cu4ede/idea.png" type="image/x-icon">
+<style>
+  /* === Flywheel overlay styles === */
+  #flywheelOverlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    display: flex; justify-content: center; align-items: center; z-index: 2000;
+  }
+  #flywheelOverlay.active {
+    opacity: 1; pointer-events: all;
+  }
+  .flywheel-hub {
+    position: relative; width: 300px; height: 300px;
+    border-radius: 50%; border: 2px dashed #666;
+    transition: transform 0.77s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform: scale(0) rotate(-180deg);
+  }
+  #flywheelOverlay.active .flywheel-hub {
+    transform: scale(1) rotate(0deg);
+  }
+  .hub-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px; height: 40px;
+    background: #555; color: #ddd; border-radius: 5px;
+    display: flex; justify-content: center; align-items: center;
+    font-family: monospace; font-weight: 600;
+    font-size: 1rem; text-decoration: none; border: 1px solid #777;
+    cursor: pointer; overflow: hidden; position: relative; z-index: 20;
+    transition: background 0.2s, color 0.2s;
+  }
+  .hub-center::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: opacity 0.3s ease; z-index: -1;
+    background-image: url('https://lh5.googleusercontent.com/proxy/fc1mylvROPGy4GCEX5ieqeq58emPcesV9vGxaeXiQ1BDNuVSCyTAAqGFRrvD5jMsk5uAOdxMC67KcV-Q69yG0JNRqYFiCvFCeaIu7g=w3840-h2160-p-k-no-nd-mv');
+  }
+  .hub-center:hover {
+    color: #111; background: #888; border-color: #444; z-index: 30;
+  }
+  .hub-center:hover::before {
+    opacity: 1;
+  }
+  .flywheel-item {
+    position: absolute; top: 50%; left: 50%;
+    width: 120px; height: 40px;
+    margin-top: -20px; margin-left: -60px;
+    display: flex; justify-content: center; align-items: center;
+    font-family: monospace; color: #ddd; background: #555;
+    border: 1px solid #777; border-radius: 5px;
+    text-decoration: none; font-size: 1rem; overflow: hidden; z-index: 0;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .flywheel-item::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: var(--hover-bg);
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: -1;
+  }
+  .flywheel-item:hover {
+    color: white; border-color: #444; z-index: 10;
+  }
+  .flywheel-item:hover::before {
+    opacity: 1;
+  }
+  #overlay-instruction {
+    position: absolute; bottom: 50px;
+    color: #666; font-family: monospace; font-size: 1rem;
+  }
+
+  body {
+    margin: 0;
+    font-family: monospace;
+    background: url('https://lh5.googleusercontent.com/proxy/fc1mylvROPGy4GCEX5ieqeq58emPcesV9vGxaeXiQ1BDNuVSCyTAAqGFRrvD5jMsk5uAOdxMC67KcV-Q69yG0JNRqYFiCvFCeaIu7g=w3840-h2160-p-k-no-nd-mv') no-repeat center/cover;
+    color: #eee;
+    user-select: none;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    min-height: 100vh;
+    padding: 40px 20px;
+    background-attachment: fixed;
+    position: relative;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .container {
+    background-color: rgba(0,0,0,0.7);
+    border-radius: 16px;
+    max-width: 700px;
+    padding: 2rem 3rem;
+    box-shadow: 0 10px 40px rgba(0 0 0 / 0.8);
+    z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  h1 {
+    color: #d22d3e;
+    font-size: 3rem;
+    margin-bottom: 1.75rem;
+    text-align: center;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  ul.project-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+  @media(min-width: 600px) {
+    ul.project-list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  li.project-item {
+    background: #2b2b2b;
+    border-radius: 12px;
+    padding: 1.6rem 2.2rem;
+    box-shadow: 0 4px 18px rgb(210 45 62 / 0.5);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  li.project-item:focus-within,
+  li.project-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 28px rgb(210 45 62 / 0.8);
+  }
+  li.project-item strong {
+    font-size: 1.3rem;
+    color: #ff577f;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+  li.project-item p {
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #ccc;
+    flex-grow: 1;
+    margin-bottom: 1.25rem;
+  }
+  a.play-game-btn {
+    align-self: start;
+    display: inline-block;
+    text-align: center;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #d22d3e, #ff577f);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    box-shadow: 0 4px 12px rgb(210 45 62 / 0.7);
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+    font-family: monospace;
+  }
+  a.play-game-btn:hover,
+  a.play-game-btn:focus {
+    background: linear-gradient(135deg, #ff1a44, #e60032);
+    box-shadow: 0 6px 18px rgb(255 26 68 / 0.85);
+    outline: none;
+    transform: translateY(-2px);
+  }
+
+  /* Input for secret code */
+  #secretCodeForm {
+    max-width: 700px;
+    width: 100%;
+    background: rgba(0,0,0,0.8);
+    margin: 0 auto;
+    border-radius: 16px;
+    padding: 1rem 2rem;
+    box-shadow: 0 8px 40px rgba(210, 45, 62, 0.8);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-family: monospace;
+    color: #ddd;
+  }
+  #secretCodeForm label {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: #d22d3e;
+  }
+  #secretInput {
+    flex-grow: 1;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    font-family: monospace;
+    background: #222;
+    color: #eee;
+    outline-offset: 2px;
+    box-shadow: inset 0 0 5px #d22d3e;
+    transition: background-color 0.3s ease;
+  }
+  #secretInput:focus {
+    background: #2e0007;
+    outline: none;
+  }
+  #secretSubmit {
+    padding: 10px 24px;
+    border-radius: 28px;
+    border: none;
+    font-weight: 700;
+    background: #d22d3e;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    font-family: monospace;
+    box-shadow: 0 4px 12px #d22d3eaa;
+    transition: background-color 0.3s ease;
+  }
+  #secretSubmit:hover, #secretSubmit:focus {
+    background: #a01928;
+    outline: none;
+  }
+
+  #mobileToggleBtn {
+    position: fixed; top: 20px; right: 20px; z-index:3000;
+    background:#111; color:#fff; border:1px solid #666;
+    padding:8px 15px; font-family: monospace;
+    cursor:pointer; border-radius:4px; font-size:1rem;
+  }
+
+  /* === MOBILE RESPONSIVE STYLES === */
+  @media (max-width: 768px) {
+    body {
+      padding: 20px 15px;
+      gap: 15px;
+    }
+    .container {
+      padding: 1.5rem 1.8rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+    }
+    li.project-item {
+      padding: 1.3rem 1.5rem;
+    }
+    li.project-item strong {
+      font-size: 1.15rem;
+    }
+    li.project-item p {
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+    }
+    a.play-game-btn {
+      padding: 9px 18px;
+      font-size: 0.95rem;
+    }
+    #secretCodeForm {
+      padding: 1rem 1.5rem;
+      flex-wrap: wrap;
+    }
+    #secretCodeForm label {
+      font-size: 0.95rem;
+    }
+    #secretInput {
+      font-size: 0.95rem;
+      padding: 9px 12px;
+    }
+    #secretSubmit {
+      padding: 9px 20px;
+      font-size: 0.95rem;
+    }
+    .flywheel-hub {
+      width: 220px; height: 220px;
+    }
+    .flywheel-item {
+      width: 100px; height: 36px;
+      margin-top: -18px; margin-left: -50px;
+      font-size: 0.9rem;
+    }
+    #overlay-instruction {
+      bottom: 30px;
+      font-size: 0.9rem;
+    }
+    #mobileToggleBtn {
+      top: 15px; right: 15px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    body {
+      padding: 15px 10px;
+      gap: 12px;
+    }
+    .container {
+      padding: 1.2rem 1.2rem;
+      border-radius: 12px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+    ul.project-list {
+      gap: 1.2rem;
+    }
+    li.project-item {
+      padding: 1.2rem 1.2rem;
+    }
+    li.project-item strong {
+      font-size: 1.05rem;
+    }
+    li.project-item p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 0.9rem;
+    }
+    a.play-game-btn {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      width: 100%;
+      text-align: center;
+    }
+    #secretCodeForm {
+      padding: 0.9rem 1rem;
+      gap: 10px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    #secretCodeForm label {
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    #secretInput {
+      font-size: 0.9rem;
+      padding: 10px;
+      width: 100%;
+    }
+    #secretSubmit {
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    .flywheel-hub {
+      width: 180px; height: 180px;
+    }
+    .flywheel-item {
+      width: 85px; height: 32px;
+      margin-top: -16px; margin-left: -42.5px;
+      font-size: 0.75rem;
+    }
+    #overlay-instruction {
+      bottom: 20px;
+      font-size: 0.8rem;
+      padding: 0 10px;
+    }
+    #mobileToggleBtn {
+      top: 10px; right: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="flywheelOverlay" tabindex="-1" aria-label="Navigation menu overlay" role="dialog" aria-modal="true" hidden>
+  <div class="flywheel-hub" id="flywheelHub" aria-label="Flywheel menu"></div>
+  <div id="overlay-instruction">Press [`] or Click Overlay to Close</div>
+</div>
+<button id="mobileToggleBtn" aria-label="Open menu (G)">
+  MENU [`]
+</button>
+<div class="container" role="main" aria-labelledby="pageTitle">
+  <h1 id="pageTitle">My Projects</h1>
+  <ul class="project-list" aria-label="List of projects">
+    <li class="project-item" tabindex="0">
+      <strong>School Website</strong>
+      <p>Developed a responsive website for my school using HTML, CSS, and JavaScript.</p>
+    </li>
+    <li class="project-item" tabindex="0">
+      <strong>Lacrosse Analyzer</strong>
+      <p>Built a ball speed and swing speed analyzer tailored for lacrosse players.</p>
+    </li>
+    <li class="project-item" tabindex="0">
+      <strong>Current Website</strong>
+      <p>The website you are browsing now, created with a focus on design and logic intersection.</p>
+    </li>
+    <li class="project-item" tabindex="0">
+      <strong>Ball and Wall</strong>
+      <p>A game originally made to replicate Squash but evolved into an addictive timing challenge (!PC only!).</p>
+      <a href="ballandwall.html" class="play-game-btn" role="button" tabindex="0">Play Ball and Wall</a>
+    </li>
+    <li class="project-item" tabindex="0">
+      <strong>Algebra Dash</strong>
+      <p>A game like geometry dash where tapping the screen makes your character jump. Mobile friendly.</p>
+      <a href="algebradash.html" class="play-game-btn" role="button" tabindex="0">Play Algebra Dash</a>
+    </li>
+    <li class="project-item" tabindex="0">
+      <strong>R00T_Chat</strong>
+      <p>A hacker-themed chat app where you can connect with friends or join meme chat rooms using PeerJS.</p>
+      <a href="rootchat.html" class="play-game-btn" role="button" tabindex="0">Chat on R00T_Chat</a>
+    </li>
+  </ul>
+</div>
+
+<!-- Secret code input -->
+<form id="secretCodeForm" aria-label="Enter secret code to unlock secret page">
+  <label for="secretInput">Enter Secret Code:</label>
+  <input type="text" id="secretInput" name="secretInput" autocomplete="off" aria-describedby="secretHelp" required />
+  <button type="submit" id="secretSubmit" aria-label="Submit secret code">Unlock</button>
+</form>
+<div id="secretHelp" style="position:absolute;left:-9999px;">Type the secret passphrase and submit to load a secret page.</div>
+
+<script>
+  // Flywheel menu setup
+  const pages = [
+    { url: "index.html", title: "HOME", bgImage: "https://uploads.onecompiler.io/446mb4fr3/447cu4ede/relaxing-new-york-skyline-view-xj0g68sukv02f9g7.jpg" },
+    { url: "screensavercustom.html", title: "SCREENSAVER", bgImage: "https://lh3.googleusercontent.com/proxy/DqktQ8hL1prECxznYkcFg-p-5_od1h7qQH4lIzmy-2XSbVUwnSkmRFX38jPl1_Mx-KItvOQ5B-4IgcAIr8xl-Woq_Xd3k2nHyTDRsg=w3840-h2160-p-k-no-nd-mv" },
+    { url: "aboutme.html", title: "ABOUT ME", bgImage: "https://uploads.onecompiler.io/446mb4fr3/447cu4ede/photo-1535557597501-0fee0a500c57.jpg" },
+    { url: "terminal.html", title: "TERMINAL", bgImage: "https://uploads.onecompiler.io/446mb4fr3/447cu4ede/desktop-wallpaper-for-windows-terminal-minimal-technology.jpg" },
+    { url: "projects.html", title: "PROJECTS", bgImage: "https://lh5.googleusercontent.com/proxy/fc1mylvROPGy4GCEX5ieqeq58emPcesV9vGxaeXiQ1BDNuVSCyTAAqGFRrvD5jMsk5uAOdxMC67KcV-Q69yG0JNRqYFiCvFCeaIu7g=w3840-h2160-p-k-no-nd-mv" }
+  ];
+
+  const overlay = document.getElementById('flywheelOverlay');
+  const hub = document.getElementById('flywheelHub');
+  const mobileBtn = document.getElementById('mobileToggleBtn');
+
+  function buildFlywheel() {
+    const radius = window.innerWidth <= 480 ? 90 : window.innerWidth <= 768 ? 110 : 150;
+    const total = pages.length;
+    const step = 360 / total;
+    hub.innerHTML = '';
+
+    pages.forEach((page, index) => {
+      const item = document.createElement('a');
+      item.href = page.url;
+      item.className = 'flywheel-item';
+      item.textContent = page.title;
+      const angle = index * step;
+      item.style.transform = `rotate(${angle}deg) translate(${radius}px) rotate(-${angle}deg)`;
+      item.style.setProperty('--hover-bg', `url('${page.bgImage}')`);
+      item.setAttribute('tabindex', '0');
+      item.setAttribute('aria-label', `Go to ${page.title}`);
+      hub.appendChild(item);
+    });
+  }
+
+  function toggleFlywheel() {
+    const isActive = overlay.classList.toggle('active');
+    if (isActive) {
+      overlay.removeAttribute('hidden');
+      overlay.focus();
+    } else {
+      overlay.setAttribute('hidden', '');
+    }
+  }
+
+  buildFlywheel();
+  window.addEventListener('resize', buildFlywheel);
+
+  window.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() === '`') toggleFlywheel();
+    else if (e.key === 'Escape' && overlay.classList.contains('active')) toggleFlywheel();
+  });
+
+  mobileBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    toggleFlywheel();
+  });
+
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) toggleFlywheel();
+  });
+
+  // Secret code form logic
+  const secretForm = document.getElementById('secretCodeForm');
+  const secretInput = document.getElementById('secretInput');
+
+  secretForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const val = secretInput.value.trim().toLowerCase();
+    if (val === 'opensesame') {
+      window.location.href = 'secret.html';
+    } else if (val === 'debugger') {
+      window.location.href = 'debugger.html';
+    } else {
+      alert('Incorrect! Try again.');
+      secretInput.value = '';
+      secretInput.focus();
+    }
+  });
+</script>
+
+</body>
+</html>
